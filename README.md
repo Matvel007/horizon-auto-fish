@@ -28,9 +28,8 @@ time and memory limits.
 
 To turn it off, set `false` on that line. To remove it, delete the file and the line.
 
-> The launcher's **Mods → Add from GitHub** takes native mods only, so for a WebAssembly package it
-> answers `not a native package`. Installing by hand above is the documented way: "copy its file by
-> hand into the game folder".
+That is the whole install. The launcher's **Mods → Add from GitHub** takes native mods only, so for
+a WebAssembly package it answers `not a native package` — ignore that field.
 
 ## Usage
 
