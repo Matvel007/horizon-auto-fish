@@ -1,6 +1,6 @@
 id = "auto_fish"
 name = "Auto-Fish"
-version = "0.1.0"
+version = "0.1.1"
 description = "Авторыбалка: присядь с удочкой в руке, чтобы включить или выключить автоматическую ловлю."
 authors = ["Matvel007"]
 license = "MIT"
@@ -11,5 +11,5 @@ side = "client"
 capabilities = ["registries"]
 
 [wasm]
-sha512 = "caf8c47f4472d516fe9f1362c4b17543f0fe86a2ec05575292aec1e9e34c758944f9ffc1fa2a10928f6f3cf64cb8958efd7b6e3a88a4f2ad5eb54b442a2386bc"
+sha512 = "fd33b49aa852e9ef94bf71a4ccf24dfa5ad90618a3ab66f13a18c359bd5857d50833161a4b1c0fde747755ddcc7ed33ac848b2a82afc0d3554aa1a9b2ffda84a"
 toolchain = "1.99.1 58cf8f9c35b355199727627d07ae34a4e2846d67"

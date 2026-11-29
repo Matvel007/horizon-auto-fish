@@ -7,7 +7,9 @@
 //! Всё живёт на клиенте: звук поклёвки слышит клиент, а нажатия удочки мод отдаёт
 //! через обычную клавишу `key.use`, поэтому сервер видит обычную игру руками.
 use mod_api::{
-    self, ClientHost, ClientTickPreEvent, Hand, Hooks, Host, LoopContext, PlaySoundEvent, SoundPlay,
+    self, ClientHost, ClientTickPreEvent, DrawContext, GuiLayer, GuiLayerDrawEvent,
+    GuiLayerPlacement, Hand, Hooks, Host, LoopContext, PlaySoundEvent, RegistrationContext,
+    RegisterGuiLayersEvent, SoundPlay,
 };
 use std::sync::atomic::{AtomicBool, AtomicU32, AtomicU64, Ordering::Relaxed};
 
@@ -37,12 +39,45 @@ static SNEAK_WAS_DOWN: AtomicBool = AtomicBool::new(false);
 static PHASE: AtomicU32 = AtomicU32::new(IDLE);
 /// Тик, на котором пора действовать.
 static WAKE: AtomicU64 = AtomicU64::new(0);
+/// Слой HUD, на котором мод рисует уведомление о переключении.
+const NOTICE_LAYER: &str = "auto_fish:notice";
+/// Сколько тиков висит уведомление (50 тиков — 2,5 секунды).
+const NOTICE_TICKS: u64 = 50;
+/// До какого тика показывать уведомление.
+static NOTICE_UNTIL: AtomicU64 = AtomicU64::new(0);
+/// Что писать в уведомлении: включён режим или выключен.
+static NOTICE_ON: AtomicBool = AtomicBool::new(false);
 
 #[derive(Default)]
 struct Mod;
 
 #[mod_api::horizon_mod]
 impl Hooks for Mod {
+    /// Свой слой на HUD: над всем остальным, чтобы уведомление было видно всегда.
+    fn register_gui_layers(
+        &self,
+        _: &RegistrationContext,
+        event: &mut RegisterGuiLayersEvent<'_>,
+    ) {
+        event.layers.push(GuiLayer {
+            id: NOTICE_LAYER.to_string(),
+            placement: GuiLayerPlacement::AboveAll,
+        });
+    }
+
+    /// Уведомление о переключении: плашка с ON или OFF, гаснет сама.
+    fn gui_layer_draw(&self, _: &dyn ClientHost, event: &mut GuiLayerDrawEvent<'_>) {
+        if event.layer != NOTICE_LAYER {
+            return;
+        }
+        let now = TICKS.load(Relaxed);
+        let until = NOTICE_UNTIL.load(Relaxed);
+        if now >= until {
+            return;
+        }
+        draw_notice(event.draw, until - now, NOTICE_ON.load(Relaxed));
+    }
+
     /// Звук поклёвки — единственный сигнал, который клиенту отдают без серверных хуков.
     fn play_sound(&self, _: &dyn LoopContext, event: &mut PlaySoundEvent<'_>) {
         if !event.starting || event.original.identifier != BITE_SOUND {
@@ -131,13 +166,60 @@ fn toggle(host: &mut dyn ClientHost) {
         // Свежие поклёвки не считаем: первая после включения должна быть настоящей.
         SEEN_BITE.store(BITES.load(Relaxed), Relaxed);
     }
-    // Отклик — местный звук, его слышит только владелец: сервер про мод не знает.
+    // Отклик на переключение: плашка на экране и местный звук, который слышит
+    // только владелец. Сервер про мод не знает.
+    NOTICE_ON.store(on, Relaxed);
+    NOTICE_UNTIL.store(TICKS.load(Relaxed) + NOTICE_TICKS, Relaxed);
     let cue = if on {
         SoundPlay::ui("minecraft:block.note_block.pling")
     } else {
         SoundPlay::ui("minecraft:block.note_block.bass")
     };
     let _ = host.play_local_sound(&cue, 0);
+}
+
+/// Плашка с состоянием режима: появляется, висит и гаснет, не перекрывая игру.
+fn draw_notice(draw: &mut dyn DrawContext, left: u64, on: bool) {
+    // Разгорается за 4 тика, гаснет за 12.
+    let elapsed = NOTICE_TICKS.saturating_sub(left);
+    let mut alpha = 255u64;
+    if elapsed < 4 {
+        alpha = alpha * elapsed / 4;
+    }
+    if left < 12 {
+        alpha = alpha * left / 12;
+    }
+    let alpha = alpha as u32;
+    if alpha == 0 {
+        return;
+    }
+
+    let (label, accent) = if on {
+        ("Auto-Fish: ON", 0x55_FF_55)
+    } else {
+        ("Auto-Fish: OFF", 0xFF_55_55)
+    };
+
+    let size = draw.size();
+    let text_w = draw.text_width(label);
+    let box_w = text_w + 28.0;
+    let box_h = 22.0;
+    let x = ((size[0] - box_w) * 0.5).round();
+    let y = (size[1] * 0.28).round();
+
+    // Подложка, полоска цвета режима сверху и сам текст с тенью.
+    draw.fill([x, y, box_w, box_h], with_alpha(0x00_00_00, alpha * 3 / 5));
+    draw.fill([x, y, box_w, 2.0], with_alpha(accent, alpha));
+    draw.text(
+        label,
+        [x + (box_w - text_w) * 0.5, y + 7.0],
+        with_alpha(0xFF_FF_FF, alpha),
+        true,
+    );
+}
+
+fn with_alpha(rgb: u32, alpha: u32) -> u32 {
+    (alpha.min(255) << 24) | (rgb & 0x00FF_FFFF)
 }
 
 fn reset() {
