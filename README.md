@@ -8,30 +8,24 @@
 ## Установка
 
 Мод собран в WebAssembly: **ничего компилировать не нужно**, игра грузит его в песочнице
-со своими лимитами времени и памяти. Ставится штатно, как любой мод Horizon.
+со своими лимитами времени и памяти.
 
-**Из лаунчера:** Mods → **Add from GitHub** → `https://github.com/Matvel007/horizon-auto-fish`
-(лаунчер берёт `.hmod` из последнего релиза).
+1. Скачайте `auto_fish.hmod` из [последнего релиза](https://github.com/Matvel007/horizon-auto-fish/releases/latest).
+2. Положите файл в папку `horizon-mods/` рядом с `options.txt` (папка игры Horizon;
+   создайте её, если её нет).
+3. В файле `horizon-mods.txt` рядом добавьте строку:
 
-**Из терминала:**
+   ```text
+   mod.auto_fish:true
+   ```
 
-```sh
-horizon-launcher mods add-github https://github.com/Matvel007/horizon-auto-fish
-```
+4. Перезапустите игру. В логе будет `wasm mods loaded (1)`.
 
-**Вручную:** положите `auto_fish.hmod` из [релиза](https://github.com/Matvel007/horizon-auto-fish/releases/latest)
-в папку `horizon-mods/` рядом с `options.txt` и добавьте строку в `horizon-mods.txt`:
+Выключить — поставить `false` в той же строке. Удалить — убрать файл и строку.
 
-```text
-mod.auto_fish:true
-```
-
-**Выключить или удалить:**
-
-```sh
-horizon-launcher mods disable auto_fish   # выключить
-horizon-launcher mods remove auto_fish    # удалить
-```
+> Лаунчерный **Mods → Add from GitHub** принимает только нативные моды, поэтому для
+> WebAssembly-пакета он отвечает `not a native package`. Ручная установка выше — тот же
+> документированный способ: «copy its file by hand into the game folder».
 
 ## Как пользоваться
 
