@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "generated": "2026-11-29T21:00:00Z",
+  "projects": [
+    {
+      "id": "auto_fish",
+      "kind": "mod",
+      "name": "Auto-Fish",
+      "summary": "Авторыбалка: присяд с удочкой в руке включает и выключает автоматическую ловлю.",
+      "description": "Авторыбалка для Horizon.\n\nПрисяд с удочкой в руке включает режим, ещё один присяд — выключает. Пока режим включён, мод сам забрасывает удочку, ждёт поклёвку и подсекает, потом забрасывает снова. На экране появляется плашка `Auto-Fish: ON` или `Auto-Fish: OFF`, вместе с коротким звуком.\n\nВсё работает на клиенте: поклёвку мод слышит по звуку `minecraft:entity.fishing_bobber.splash`, а заброс и подсечку делает обычной клавишей `key.use`, поэтому сервер видит обычную игру. Мод собран в WebAssembly и работает в песочнице игры: компилятор не нужен, файлы игры не трогаются.\n\nИсходники и инструкция: https://github.com/Matvel007/horizon-auto-fish",
+      "authors": ["Matvel007"],
+      "owners": ["Matvel007"],
+      "license": "MIT",
+      "source": "https://github.com/Matvel007/horizon-auto-fish",
+      "icon": "https://raw.githubusercontent.com/Matvel007/horizon-auto-fish/main/docs/icon.png",
+      "categories": ["game-mechanics", "adventure"],
+      "tags": ["fishing", "autofish", "utility", "qol"],
+      "screenshots": [
+        "https://raw.githubusercontent.com/Matvel007/horizon-auto-fish/main/docs/on.jpg",
+        "https://raw.githubusercontent.com/Matvel007/horizon-auto-fish/main/docs/off.jpg"
+      ],
+      "versions": [
+        {
+          "version": "0.1.1",
+          "published": "2026-11-29",
+          "changelog": "Плашка ON/OFF на экране при переключении режима.",
+          "api": "0.2",
+          "side": "client",
+          "capabilities": ["registries"],
+          "game": "26.3",
+          "file": {
+            "name": "auto_fish.hmod",
+            "url": "https://github.com/Matvel007/horizon-auto-fish/releases/download/v0.1.1/auto_fish.hmod",
+            "size": 2913047,
+            "sha256": "bf0d7eceab571ddd32775b1b9eae7c1d796918a1e35a84990270d7d6caff1d54"
+          }
+        }
+      ]
+    }
+  ]
+}
