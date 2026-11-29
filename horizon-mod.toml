@@ -1,6 +1,6 @@
 id = "auto_fish"
 name = "Auto-Fish"
-version = "0.1.1"
+version = "0.1.2"
 description = "Авторыбалка: присядь с удочкой в руке, чтобы включить или выключить автоматическую ловлю."
 authors = ["Matvel007"]
 license = "MIT"

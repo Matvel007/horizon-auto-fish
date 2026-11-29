@@ -3,8 +3,6 @@
 [![English](https://img.shields.io/badge/lang-English-2f81f7)](README.md)
 [![Русский](https://img.shields.io/badge/lang-Русский-d73a49)](README.ru.md)
 
-<img src="docs/icon.png" alt="Auto-Fish" width="96" align="right">
-
 Auto-fishing for [Horizon](https://playhorizon.dev) (Minecraft: Java Edition 26.3, rewritten in Rust).
 
 Sneak with a fishing rod in hand to turn the mode on, sneak again to turn it off. While the mode is
