@@ -1,0 +1,18 @@
+# Build output
+target/
+
+# The pinned SDK: fetched by the tooling, never committed or packed
+.horizon/
+
+# Packaged mod files are built, not committed
+*.hmod
+*.hpack
+
+# Local secrets and editor state
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+.idea/
+.vscode/
