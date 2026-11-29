@@ -7,22 +7,24 @@
 
 ## Установка
 
-Мод ставится штатно, через лаунчер Horizon: он сам скачивает исходник и компилирует его
-под вашу сборку игры — вручную ничего собирать не нужно.
+Мод собран в WebAssembly: **ничего компилировать не нужно**, игра грузит его в песочнице
+со своими лимитами времени и памяти. Ставится штатно, как любой мод Horizon.
 
-**Из лаунчера:** Mods → **Add from GitHub** → `https://github.com/Matvel007/horizon-auto-fish`.
+**Из лаунчера:** Mods → **Add from GitHub** → `https://github.com/Matvel007/horizon-auto-fish`
+(лаунчер берёт `.hmod` из последнего релиза).
 
 **Из терминала:**
 
 ```sh
-horizon-launcher mods add-github https://github.com/Matvel007/horizon-auto-fish --trust-native-code
+horizon-launcher mods add-github https://github.com/Matvel007/horizon-auto-fish
 ```
 
-`--trust-native-code` — согласие запускать нативный код: он работает с вашими правами, без песочницы.
-Прочитайте `src/lib.rs`, он небольшой.
+**Вручную:** положите `auto_fish.hmod` из [релиза](https://github.com/Matvel007/horizon-auto-fish/releases/latest)
+в папку `horizon-mods/` рядом с `options.txt` и добавьте строку в `horizon-mods.txt`:
 
-После установки лаунчер собирает мод (`native-build`) и переключает инстанс на собранную версию.
-Перезапустите игру.
+```text
+mod.auto_fish:true
+```
 
 **Выключить или удалить:**
 
@@ -54,27 +56,34 @@ horizon-launcher mods remove auto_fish    # удалить
 
 ## Сборка из исходников
 
-Нужен Rust-тулчейн, который использует лаунчер, и SDK вашей сборки Horizon:
+Нужен Rust 1.99.1 (тот же, что у лаунчера) и `cargo horizon-mod`:
 
 ```sh
-horizon-launcher rust install
+rustup toolchain install 1.99.1 --component rust-src --target wasm32-unknown-unknown
 cargo install --locked --git https://github.com/rdbtCVS/horizon --rev f1bb66f353cf67f2aa4665293fc75c8d91186fc7 cargo-horizon-mod
-cargo horizon-mod update          # подтянуть SDK текущей сборки в .horizon/sdk/
-horizon-launcher native-build . --trust-native-code
+cargo horizon-mod update        # подтянуть SDK в .horizon/sdk/
+cargo horizon-mod build --wasm  # получить target/horizon-mod/auto_fish.hmod
 ```
 
-Для своей сборки игры Horizon SDK должен быть опубликован. Если для вашей сборки его нет,
-соберите SDK из исходников игры (`tools/prebuilt_game.py build`) и передайте его лаунчеру
-через `HORIZON_LAUNCHER_DEVELOPER_SDK`, как описано в документации Horizon.
+Проверка пакета без запуска кода:
+
+```sh
+cargo horizon-mod check target/horizon-mod/auto_fish.hmod
+```
+
+`cargo horizon-mod update` берёт SDK из подписанных релизов Horizon. Если для вашей сборки
+SDK ещё не опубликован, соберите его из исходников игры (`tools/prebuilt_game.py build`) —
+либо собирайте мод прямо внутри чекаута игры, тогда тул использует её дерево.
 
 ## Совместимость
 
 | | |
 | --- | --- |
 | Minecraft | 26.3 |
-| Horizon | сборка `f1bb66f` (мод для неё запинен; лаунчер собирает его и под другие сборки, если API совпадает) |
+| Horizon | Nightly 2026-11-22 (`f1bb66f`); мод собран под её API 0.2 |
 | Сторона | клиент |
 | Права | `registries` (объявлено манифестом, мод не регистрирует контент) |
+| Песочница | да, WebAssembly |
 
 ## Лицензия
 

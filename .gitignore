@@ -1,6 +1,9 @@
 # Build output
 target/
 
+# The built WebAssembly module: a build output, shipped in the release's .hmod
+mod.wasm
+
 # The pinned SDK: fetched by the tooling, never committed or packed
 .horizon/
 
